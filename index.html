@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#14263d">
 <title>Dettatura vocale</title>
 <link rel="manifest" href="./dettatura.webmanifest">
@@ -48,6 +48,39 @@ textarea:read-only{background:#f9fbfd}.footer{margin-top:8px}.feedback{color:var
 [data-theme=dark] kbd{color:#9aebd2}
 [data-theme=dark] :focus-visible{outline-color:#a6d9fc}
 @media(max-width:370px){h1{font-size:clamp(1.25rem,7vw,1.7rem)}#theme{padding-inline:7px}}
+
+/* The page stays in the viewport. The editor and help can scroll internally. */
+html{height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;overscroll-behavior:none}
+header{padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left),env(safe-area-inset-right),calc((100vw - 1068px)/2)) 9px}
+header p{display:none}
+h1{font-size:clamp(1.35rem,4vw,2.2rem)}
+main{width:min(100%,1100px);min-height:0;padding:8px max(8px,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr);gap:8px}
+section{padding:clamp(8px,1.3vw,14px)}
+section[aria-label="Quaderno della dettatura"]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0}
+textarea{min-height:0;height:100%;resize:none;overflow:auto;overscroll-behavior:contain}
+.footer{margin-top:5px}
+.feedback{min-height:0;margin:0}
+.feedback:not(:empty){margin-top:3px}
+.help-open{display:inline-block;min-height:32px;padding:3px 8px;font-size:.82rem;margin-top:3px}
+dialog{max-width:min(calc(100% - 24px),480px);max-height:calc(100dvh - 24px);overflow:auto;border-radius:14px;border:1px solid var(--line);padding:16px;background:#fff;color:var(--ink)}
+dialog::backdrop{background:#050e18a8}
+[data-theme=dark] dialog{background:#17283a}
+dialog h2{margin:0 0 8px;font-size:1.13rem}dialog p.note{font-size:.92rem;margin:0 0 12px}
+[hidden]{display:none!important}
+@media(min-width:730px){.status{clear:both}}
+@media(max-height:500px) and (min-width:540px){
+ main{grid-template-columns:clamp(215px,33vw,340px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+ .commands{float:none;min-width:0}fieldset{margin-top:4px}
+}
+@media(max-height:400px) and (min-width:540px){
+ header{padding-block:max(3px,env(safe-area-inset-top)) 3px}
+ main{padding-block:4px max(4px,env(safe-area-inset-bottom))}
+ h1{font-size:1.3rem}.row{gap:4px}
+ button,select,.toggle{min-height:34px}.status{margin-top:3px}
+ .help-open{min-height:28px}
+}
+@media(max-width:370px){h1{font-size:clamp(1.2rem,6.4vw,1.6rem)}}
 </style>
 <script>
 try {
@@ -55,10 +88,10 @@ try {
  document.documentElement.dataset.theme=pref==='dark'||(pref!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 } catch {}
 </script>
-<script defer src="./dettatura-app.js?v=2"></script>
+<script defer src="./dettatura-app.js?v=3"></script>
 </head>
 <body>
-<header><div class="headline"><div><p>Voce → testo</p><h1>Dettatura vocale</h1></div><button id="theme" type="button" aria-pressed="false">Tema scuro</button></div></header>
+<header><div class="headline"><div><p>Voce → testo</p><h1>Dettatura vocale</h1></div><button id="theme" type="button">Tema scuro</button></div></header>
 <main>
 <section aria-label="Controlli della dettatura">
   <div class="row commands"><button type="button" class="primary" id="start">Avvia dettatura</button><button type="button" class="stop" id="stop" disabled>Ferma</button></div>
@@ -68,11 +101,12 @@ try {
     <label class="toggle"><input id="punct" type="checkbox" checked>Punteggiatura a voce</label>
   </div></fieldset>
   <p id="status" role="status" class="status">Pronto.</p>
-  <p id="awake" class="note">A dettatura ferma, lo schermo segue il timeout normale.</p>
-  <details><summary>Comandi vocali e compatibilità</summary>
+  <p id="awake" class="note" role="status" hidden></p>
+  <button id="help-open" type="button" class="help-open" aria-haspopup="dialog">Comandi vocali</button>
+  <dialog id="help" aria-labelledby="help-title"><h2 id="help-title">Comandi vocali e compatibilità</h2>
     <p class="note">In italiano: <kbd>punto</kbd>, <kbd>virgola</kbd>, <kbd>punto e virgola</kbd>, <kbd>due punti</kbd>, <kbd>punto esclamativo</kbd>, <kbd>punto interrogativo</kbd>, <kbd>a capo</kbd> e <kbd>nuovo paragrafo</kbd>. Prova «Ciao virgola come stai punto interrogativo».</p>
     <p class="note">Per scrivere il nome del segno come testo, di’ per esempio «letterale punto». I comandi si possono disattivare. Il riconoscimento del browser può richiedere Internet; lo schermo resta acceso solo se il dispositivo lo consente.</p>
-  </details>
+  <form method="dialog"><button type="submit">Chiudi</button></form></dialog>
 </section>
 <section aria-label="Quaderno della dettatura">
   <label for="output" class="editor">Trascrizione <span id="count">0 parole</span></label>

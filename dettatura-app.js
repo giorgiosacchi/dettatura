@@ -20,7 +20,7 @@ function write(key,value){try{localStorage.setItem(key,value)}catch{}}
 const theme=byId('theme');
 function applyTheme(mode){
  document.documentElement.dataset.theme=mode;
- theme.setAttribute('aria-pressed',String(mode==='dark'));
+ theme.textContent=mode==='dark'?'Tema chiaro':'Tema scuro';
  document.querySelector('meta[name=theme-color]').content=mode==='dark'?'#102238':'#14263d';
 }
 if(theme){
@@ -82,18 +82,18 @@ async function releaseScreen(){
  const held=lock;lock=null;pendingLock=null;
  if(held) await held.release().catch(()=>{});
 }
-function screenState(){awake.textContent='A dettatura ferma, lo schermo segue il timeout normale.'}
+function screenState(text=''){awake.hidden=!text;awake.textContent=text}
 async function keepScreen(){
  if(!wanted||document.hidden||lock||pendingLock)return;
- if(!navigator.wakeLock?.request){awake.textContent='Questo browser non può tenere acceso lo schermo.';return}
+ if(!navigator.wakeLock?.request){screenState('Questo browser non può tenere acceso lo schermo.');return}
  const ticket={epoch};pendingLock=ticket;
  try {
   const held=await navigator.wakeLock.request('screen');
   if(!wanted||document.hidden||ticket.epoch!==epoch||pendingLock!==ticket){await held.release().catch(()=>{});return}
-  lock=held;awake.textContent='Schermo mantenuto acceso durante la dettatura.';
-  held.addEventListener('release',()=>{if(lock!==held)return;lock=null;if(wanted){awake.textContent='Schermo non bloccato: può spegnersi secondo le impostazioni del dispositivo.'}}, {once:true});
+  lock=held;screenState();
+  held.addEventListener('release',()=>{if(lock!==held)return;lock=null;if(wanted){screenState('Schermo non bloccato: può spegnersi secondo le impostazioni del dispositivo.')}}, {once:true});
  } catch {
-  if(wanted&&pendingLock===ticket)awake.textContent='Il dispositivo non ha consentito di mantenere acceso lo schermo.';
+  if(wanted&&pendingLock===ticket)screenState('Il dispositivo non ha consentito di mantenere acceso lo schermo.');
  } finally {if(pendingLock===ticket)pendingLock=null}
 }
 function endIntent(text){
@@ -157,7 +157,7 @@ start.onclick=()=>{
 stop.onclick=endSession;
 document.addEventListener('visibilitychange',()=>{
  if(!wanted)return;
- if(document.hidden){clearTimeout(restart);restart=0;releaseScreen();awake.textContent='Pagina non visibile: schermo non bloccato.';return}
+ if(document.hidden){clearTimeout(restart);restart=0;releaseScreen();screenState('Pagina non visibile: schermo non bloccato.');return}
  keepScreen();if(!current)beginRecognition();
 });
 window.addEventListener('pagehide',()=>{
@@ -179,6 +179,7 @@ byId('save').onclick=()=>{
 };
 byId('clear').onclick=()=>{if(field.value&&confirm('Cancellare tutta la trascrizione?')){field.value='';count();feedback.textContent='Testo cancellato.';field.focus()}};
 if(!Recognition)announce('Dettatura non disponibile in questo browser. Prova con Chrome; qui puoi comunque scrivere.');
+byId('help-open').onclick=()=>byId('help').showModal();
 updateUi();count();
 if('serviceWorker' in navigator&&isSecureContext&&/^https?:$/.test(location.protocol)){
  window.addEventListener('load',()=>navigator.serviceWorker.register('./dettatura-sw.js').catch(e=>console.warn('Modalità offline non disponibile.',e)));
