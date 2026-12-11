@@ -2,7 +2,7 @@
 const ROOT=new URL('./',self.location.href);
 const INDEX=new URL('index.html',ROOT).href;
 const CACHE_PREFIX='dettatura:' + ROOT.href + ':';
-const CACHE=CACHE_PREFIX+'1';
+const CACHE=CACHE_PREFIX+'2';
 const ASSETS=['dettatura-app.js','dettatura.webmanifest','dettatura-192.png','dettatura-512.png'].map(p=>new URL(p,ROOT).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);

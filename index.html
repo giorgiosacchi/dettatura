@@ -33,11 +33,32 @@ textarea:read-only{background:#f9fbfd}.footer{margin-top:8px}.feedback{color:var
 :focus-visible{outline:3px solid #2b79ba;outline-offset:2px}
 @media(min-width:730px){.commands{float:right;min-width:245px}fieldset{margin-top:0}details{clear:both}}
 @media(max-width:370px){button,select{padding-inline:7px}.row{gap:5px}}
+
+.headline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#theme{flex:none;padding-inline:12px;background:#233b56;border-color:#58758b;color:#f5fbff;font-size:.88rem}
+:root[data-theme=dark]{color-scheme:dark;--ink:#eef5fb;--muted:#a9becf;--line:#415b73;--accent:#8ce5c8;--red:#ff91a9}
+[data-theme=dark] body{background:#0b1521}
+[data-theme=dark] header{background:#102238}
+[data-theme=dark] section{background:#17283a;box-shadow:none}
+[data-theme=dark] button,[data-theme=dark] select{background:#20364c}
+[data-theme=dark] .primary{background:var(--accent);color:#08291e}
+[data-theme=dark] .stop{background:#452633;border-color:#b77184;color:#ffdce6}
+[data-theme=dark] textarea,[data-theme=dark] textarea:read-only{background:#101f30}
+[data-theme=dark] textarea::placeholder{color:#a9becf}
+[data-theme=dark] kbd{color:#9aebd2}
+[data-theme=dark] :focus-visible{outline-color:#a6d9fc}
+@media(max-width:370px){h1{font-size:clamp(1.25rem,7vw,1.7rem)}#theme{padding-inline:7px}}
 </style>
-<script defer src="./dettatura-app.js"></script>
+<script>
+try {
+ const pref=localStorage.getItem('dettatura_theme');
+ document.documentElement.dataset.theme=pref==='dark'||(pref!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+} catch {}
+</script>
+<script defer src="./dettatura-app.js?v=2"></script>
 </head>
 <body>
-<header><p>Voce → testo</p><h1>Dettatura vocale</h1></header>
+<header><div class="headline"><div><p>Voce → testo</p><h1>Dettatura vocale</h1></div><button id="theme" type="button" aria-pressed="false">Tema scuro</button></div></header>
 <main>
 <section aria-label="Controlli della dettatura">
   <div class="row commands"><button type="button" class="primary" id="start">Avvia dettatura</button><button type="button" class="stop" id="stop" disabled>Ferma</button></div>

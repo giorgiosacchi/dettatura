@@ -17,6 +17,19 @@ let retries=0;
 
 function read(key,fallback){try{return localStorage.getItem(key)??fallback}catch{return fallback}}
 function write(key,value){try{localStorage.setItem(key,value)}catch{}}
+const theme=byId('theme');
+function applyTheme(mode){
+ document.documentElement.dataset.theme=mode;
+ theme.setAttribute('aria-pressed',String(mode==='dark'));
+ document.querySelector('meta[name=theme-color]').content=mode==='dark'?'#102238':'#14263d';
+}
+if(theme){
+ applyTheme(document.documentElement.dataset.theme||'light');
+ theme.onclick=()=>{
+  const mode=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  write('dettatura_theme',mode);applyTheme(mode);
+ };
+}
 const savedLang=read('sr_lang','it-IT');
 if ([...lang.options].some(o=>o.value===savedLang)) lang.value=savedLang;
 cont.checked=read('sr_cont','1')==='1';
