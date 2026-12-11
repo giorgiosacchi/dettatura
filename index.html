@@ -14,7 +14,7 @@ body{margin:0;color:var(--ink);background:#edf3f7}
 header{background:#14263d;color:white;padding:max(16px,env(safe-area-inset-top)) max(16px,calc((100vw - 930px)/2)) 17px}
 header p{margin:0 0 2px;color:#a6e4d1;font-size:.81rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase}
 h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.04;margin:0;white-space:normal}
-main{width:min(100%,960px);margin:auto;padding:12px clamp(9px,2vw,16px) max(15px,env(safe-area-inset-bottom));display:grid;gap:10px}
+main{width:min(100%,960px);margin:0 auto;padding:12px clamp(9px,2vw,16px) max(15px,env(safe-area-inset-bottom));display:grid;gap:10px}
 section{padding:clamp(11px,2vw,18px);background:white;border:1px solid var(--line);border-radius:16px;box-shadow:0 3px 14px #253c4911;min-width:0}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .commands button,.footer button{flex:1}
@@ -55,7 +55,7 @@ body{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1f
 header{padding:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-left),env(safe-area-inset-right),calc((100vw - 1068px)/2)) 9px}
 header p{display:none}
 h1{font-size:clamp(1.35rem,4vw,2.2rem)}
-main{width:min(100%,1100px);min-height:0;padding:8px max(8px,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr);gap:8px}
+main{width:min(100%,1100px);min-height:0;align-self:stretch;padding:8px max(8px,env(safe-area-inset-left),env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom));grid-template-rows:auto minmax(0,1fr);gap:8px}
 section{padding:clamp(8px,1.3vw,14px)}
 section[aria-label="Quaderno della dettatura"]{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;min-height:0}
 textarea{min-height:0;height:100%;resize:none;overflow:auto;overscroll-behavior:contain}
@@ -81,6 +81,10 @@ dialog h2{margin:0 0 8px;font-size:1.13rem}dialog p.note{font-size:.92rem;margin
  .help-open{min-height:28px}
 }
 @media(max-width:370px){h1{font-size:clamp(1.2rem,6.4vw,1.6rem)}}
+.status-bar{clear:both;display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px}
+.status-bar .status{margin:0;min-width:0;overflow-wrap:anywhere}
+.status-bar .help-open{flex:none;margin-top:0;min-height:38px}
+@media(max-height:400px) and (min-width:540px){.status-bar .help-open{min-height:28px}.status-bar{flex-wrap:wrap}}
 </style>
 <script>
 try {
@@ -88,7 +92,7 @@ try {
  document.documentElement.dataset.theme=pref==='dark'||(pref!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 } catch {}
 </script>
-<script defer src="./dettatura-app.js?v=3"></script>
+<script defer src="./dettatura-app.js?v=4"></script>
 </head>
 <body>
 <header><div class="headline"><div><p>Voce → testo</p><h1>Dettatura vocale</h1></div><button id="theme" type="button">Tema scuro</button></div></header>
@@ -100,9 +104,11 @@ try {
     <label class="toggle"><input id="continuous" type="checkbox" checked>Continua</label>
     <label class="toggle"><input id="punct" type="checkbox" checked>Punteggiatura a voce</label>
   </div></fieldset>
-  <p id="status" role="status" class="status">Pronto.</p>
+  <div class="status-bar">
+    <p id="status" role="status" class="status">Pronto.</p>
+    <button id="help-open" type="button" class="help-open" aria-haspopup="dialog">Comandi vocali</button>
+  </div>
   <p id="awake" class="note" role="status" hidden></p>
-  <button id="help-open" type="button" class="help-open" aria-haspopup="dialog">Comandi vocali</button>
   <dialog id="help" aria-labelledby="help-title"><h2 id="help-title">Comandi vocali e compatibilità</h2>
     <p class="note">In italiano: <kbd>punto</kbd>, <kbd>virgola</kbd>, <kbd>punto e virgola</kbd>, <kbd>due punti</kbd>, <kbd>punto esclamativo</kbd>, <kbd>punto interrogativo</kbd>, <kbd>a capo</kbd> e <kbd>nuovo paragrafo</kbd>. Prova «Ciao virgola come stai punto interrogativo».</p>
     <p class="note">Per scrivere il nome del segno come testo, di’ per esempio «letterale punto». I comandi si possono disattivare. Il riconoscimento del browser può richiedere Internet; lo schermo resta acceso solo se il dispositivo lo consente.</p>
@@ -110,7 +116,7 @@ try {
 </section>
 <section aria-label="Quaderno della dettatura">
   <label for="output" class="editor">Trascrizione <span id="count">0 parole</span></label>
-  <textarea id="output" spellcheck="true" placeholder="Il testo comparirà qui. Puoi anche scrivere o correggere a mano quando la dettatura è ferma."></textarea>
+  <textarea id="output" spellcheck="true" placeholder="Il testo dettato comparirà qui."></textarea>
   <div class="row footer"><button type="button" id="copy">Copia</button><button type="button" id="save">Salva .txt</button><button type="button" id="clear">Pulisci</button></div>
   <div id="feedback" class="feedback" role="status"></div>
 </section>
